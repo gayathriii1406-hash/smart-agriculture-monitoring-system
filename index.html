@@ -1,0 +1,76 @@
+
+#include <DHT.h>
+
+#define DHTPIN 2
+#define DHTTYPE DHT11
+
+DHT dht(DHTPIN, DHTTYPE);
+
+int soilPin = A0;
+int rainPin = 7;
+int pumpPin = 8;
+
+int soilValue;
+int rainValue;
+
+void setup() {
+  Serial.begin(9600);
+
+  dht.begin();
+
+  pinMode(rainPin, INPUT);
+  pinMode(pumpPin, OUTPUT);
+
+  digitalWrite(pumpPin, LOW);
+
+  Serial.println("Smart Agriculture Monitoring System");
+}
+
+void loop() {
+
+  soilValue = analogRead(soilPin);
+
+  float temperature = dht.readTemperature();
+  float humidity = dht.readHumidity();
+
+  rainValue = digitalRead(rainPin);
+
+  int moisture = map(soilValue, 1023, 0, 0, 100);
+  moisture = constrain(moisture, 0, 100);
+
+  Serial.println("----------------------");
+
+  Serial.print("Soil Moisture: ");
+  Serial.print(moisture);
+  Serial.println("%");
+
+  Serial.print("Temperature: ");
+  Serial.print(temperature);
+  Serial.println(" C");
+
+  Serial.print("Humidity: ");
+  Serial.print(humidity);
+  Serial.println("%");
+
+  if (rainValue == LOW) {
+    Serial.println("Rain Detected");
+  } else {
+    Serial.println("No Rain");
+  }
+
+  // Automatic Water Pump Control
+
+  if (moisture < 30 && rainValue == HIGH) {
+
+    digitalWrite(pumpPin, HIGH);
+    Serial.println("Water Pump ON");
+
+  } else {
+
+    digitalWrite(pumpPin, LOW);
+    Serial.println("Water Pump OFF");
+
+  }
+
+  delay(2000);
+}
